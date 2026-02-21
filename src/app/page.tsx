@@ -10,6 +10,7 @@ import LoveWall from "@/components/LoveWall";
 import Community from "@/components/Community";
 import Footer from "@/components/Footer";
 import MobileBottomBar from "@/components/MobileBottomBar";
+import ChatBot from "@/components/ChatBot";
 
 export default function Home() {
   return (
@@ -26,6 +27,7 @@ export default function Home() {
       <Community />
       <Footer />
       <MobileBottomBar />
+      <ChatBot />
     </>
   );
 }

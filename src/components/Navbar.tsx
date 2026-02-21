@@ -2,27 +2,17 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useCart } from "@/context/CartContext";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
+  const { totalItems } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Listen for cart updates
-  useEffect(() => {
-    const handler = () => {
-      const count = parseInt(localStorage.getItem("fulness-cart") || "0");
-      setCartCount(count);
-    };
-    window.addEventListener("cart-update", handler);
-    handler();
-    return () => window.removeEventListener("cart-update", handler);
   }, []);
 
   const links = [
@@ -77,8 +67,8 @@ export default function Navbar() {
             </button>
 
             {/* Cart */}
-            <a
-              href="#"
+            <Link
+              href="/cart"
               className="relative w-9 h-9 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/5 transition-all"
               aria-label="Cart"
             >
@@ -87,12 +77,12 @@ export default function Navbar() {
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <path d="M16 10a4 4 0 01-8 0" />
               </svg>
-              {cartCount > 0 && (
+              {totalItems > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-[var(--green-primary)] text-[10px] font-bold flex items-center justify-center text-white">
-                  {cartCount}
+                  {totalItems}
                 </span>
               )}
-            </a>
+            </Link>
 
             {/* Hamburger */}
             <button

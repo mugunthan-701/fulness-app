@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display, Caveat } from "next/font/google";
+import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -44,7 +45,9 @@ export default function RootLayout({
         className={`${dmSans.variable} ${playfair.variable} ${caveat.variable} antialiased bg-[var(--bg-dark)] text-[var(--bg-cream)]`}
         style={{ fontFamily: "var(--font-body), sans-serif" }}
       >
-        {children}
+        <CartProvider>
+          {children}
+        </CartProvider>
       </body>
     </html>
   );

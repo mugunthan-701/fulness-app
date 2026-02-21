@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { useCart, PRODUCTS } from "@/context/CartContext";
 
 /* ---------- Hand-drawn SVG illustrations ---------- */
 
@@ -80,76 +81,15 @@ const GiftBox = () => (
 
 const illustrations = [BasilLeaf, GarlicBulb, ChiliPepper, MintLeaf, TruffleSvg, GiftBox];
 
-const products = [
-  {
-    name: "Classic Herb Mayo",
-    tagline: "The OG. Cleanest mayo. Ever.",
-    bg: "#1a2e12",
-    badge: "Bestseller",
-    badgeColor: "bg-[var(--green-primary)]",
-    ingredients: ["Basil", "Oregano", "Olive Oil", "Lemon", "Free-Range Eggs"],
-    price: 249,
-    original: 349,
-  },
-  {
-    name: "Roasted Garlic Herb",
-    tagline: "Slow-roasted. Bold flavour.",
-    bg: "#2e2210",
-    badge: "New",
-    badgeColor: "bg-[var(--gold)]",
-    ingredients: ["Roasted Garlic", "Rosemary", "Thyme", "Mustard"],
-    price: 279,
-    original: 379,
-  },
-  {
-    name: "Spicy Chipotle Herb",
-    tagline: "A fiery kick. No regrets.",
-    bg: "#2e1515",
-    badge: null,
-    badgeColor: "",
-    ingredients: ["Chipotle", "Cilantro", "Lime", "Smoked Paprika"],
-    price: 279,
-    original: 379,
-  },
-  {
-    name: "Mint & Dill Mayo",
-    tagline: "Refreshing. Garden fresh.",
-    bg: "#122e28",
-    badge: "Limited",
-    badgeColor: "bg-[var(--green-primary)]",
-    ingredients: ["Fresh Mint", "Dill", "Lemon Zest", "Black Pepper"],
-    price: 299,
-    original: 399,
-  },
-  {
-    name: "Truffle Herb Mayo",
-    tagline: "Gourmet. In a jar.",
-    bg: "#211a2e",
-    badge: null,
-    badgeColor: "",
-    ingredients: ["Truffle Oil", "Parsley", "Chives", "Sea Salt"],
-    price: 449,
-    original: 549,
-  },
-  {
-    name: "The Fulness Box",
-    tagline: "Classic + Garlic + Chipotle",
-    bg: "#1a2e1a",
-    badge: "Value",
-    badgeColor: "bg-[var(--gold)]",
-    ingredients: ["3 Flavours", "Great Value", "Gift Ready"],
-    price: 699,
-    original: 999,
-  },
-];
-
 export default function Products() {
   const carouselRef = useRef<HTMLDivElement>(null);
+  const { addItem } = useCart();
+  const [addedId, setAddedId] = useState<string | null>(null);
 
-  const addToCart = () => {
-    const count = parseInt(localStorage.getItem("fulness-cart") || "0") + 1;
-    localStorage.setItem("fulness-cart", String(count));
-    window.dispatchEvent(new Event("cart-update"));
+  const handleAdd = (productId: string) => {
+    addItem(productId);
+    setAddedId(productId);
+    setTimeout(() => setAddedId(null), 1200);
   };
 
   return (
@@ -173,7 +113,7 @@ export default function Products() {
       {/* Horizontal scrolling carousel */}
       <div className="overflow-x-auto no-scrollbar" ref={carouselRef}>
         <div className="flex gap-6 px-[max(24px,calc((100vw-1280px)/2))]" style={{ width: "max-content" }}>
-          {products.map((p, i) => {
+          {PRODUCTS.map((p, i) => {
             const Illust = illustrations[i];
             return (
               <div
@@ -213,10 +153,14 @@ export default function Products() {
                       <span className="text-sm text-white/30 line-through ml-2">₹{p.original}</span>
                     </div>
                     <button
-                      onClick={addToCart}
-                      className="bg-[var(--green-primary)] hover:bg-[var(--green-light)] hover:text-[var(--bg-dark)] text-white text-sm font-bold px-4 py-2 rounded-full transition-all active:scale-95"
+                      onClick={() => handleAdd(p.id)}
+                      className={`text-sm font-bold px-4 py-2 rounded-full transition-all active:scale-95 ${
+                        addedId === p.id
+                          ? "bg-[var(--green-light)] text-[var(--bg-dark)]"
+                          : "bg-[var(--green-primary)] hover:bg-[var(--green-light)] hover:text-[var(--bg-dark)] text-white"
+                      }`}
                     >
-                      Add +
+                      {addedId === p.id ? "Added ✓" : "Add +"}
                     </button>
                   </div>
                 </div>
